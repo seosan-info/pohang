@@ -1796,6 +1796,16 @@ def _routes_sections(bus):
     return secs
 
 
+def _time_label(x) -> str:
+    """출발 시각 원소 — 문자열은 그대로, [시각, 등급·요금] 묶음은 '01:00 (심야우등 45,000원)'으로 읽기 좋게."""
+    if isinstance(x, (list, tuple)):
+        parts = [str(v).strip() for v in x if v is not None and str(v).strip()]
+        if not parts:
+            return ""
+        return parts[0] + (" (" + " · ".join(parts[1:]) + ")" if len(parts) > 1 else "")
+    return str(x).strip()
+
+
 def _terminal_train_sections(data) -> list:
     """DATA.terminals / DATA.trains (충주) — 시외·고속버스 시간표와 기차역 안내."""
     secs = []
@@ -1819,7 +1829,7 @@ def _terminal_train_sections(data) -> list:
         head += ["출발 시각", "편수"] + ([] if common_note else ["비고"])
         rows = []
         for r in rs:
-            times = [str(x) for x in (r.get("times") or []) if x]
+            times = [t for t in (_time_label(x) for x in (r.get("times") or [])) if t]
             row = [f'<span class="nw">{esc(r.get("dest"))}</span>']
             if has_fare:
                 row.append(esc(r.get("fare") or ""))
