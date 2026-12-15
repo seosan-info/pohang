@@ -1952,10 +1952,12 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
     (d.body || d.documentElement).appendChild(s);
   }
   function load() {
-    return Promise.all(['places', 'deals', 'core'].map(get)).then(function (v) {
-      var data = v[2] || {};
-      data.places = v[0];
-      data.deals = v[1];
+    /* 2MB 분할(2026-12-16) — places 는 places.json + places-2.json … 으로 나눠 담고 이어 붙인다. */
+    var PLACE_FILES = ['places.json', 'places-2.json'];
+    return Promise.all(PLACE_FILES.concat(['deals', 'core']).map(get)).then(function (v) {
+      var data = v[v.length - 1] || {};
+      data.places = [].concat.apply([], v.slice(0, PLACE_FILES.length));
+      data.deals = v[PLACE_FILES.length];
       return data;
     });
   }

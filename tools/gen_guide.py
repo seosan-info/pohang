@@ -250,6 +250,12 @@ def load_data(repo: Path) -> dict:
             obj = json.loads(f.read_text(encoding="utf-8"))
             if fn == "places.json":
                 data["places"] = obj
+                # 2MB 분할 샤드(places-2.json …)를 순서대로 이어 붙인다(2026-12-16)
+                _n = 2
+                while (ddir / ("places-%d.json" % _n)).is_file():
+                    data["places"] = data["places"] + json.loads(
+                        (ddir / ("places-%d.json" % _n)).read_text(encoding="utf-8"))
+                    _n += 1
             elif fn == "deals.json":
                 data["deals"] = obj
             else:
