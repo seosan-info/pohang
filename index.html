@@ -1940,8 +1940,10 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
   var d = document;
   var VER = '202612140913';
   function get(n) {
-    return fetch('./data/' + n + '.json').then(function (r) {
-      if (!r.ok) throw new Error(n + '.json ' + r.status);
+    /* 'places' 처럼 확장자를 빼고 주든 'places-2.json' 처럼 붙여 주든 같은 파일을 읽는다(2026-12-16) */
+    var name = /\.json$/.test(n) ? n : n + '.json';
+    return fetch('./data/' + name).then(function (r) {
+      if (!r.ok) throw new Error(name + ' ' + r.status);
       return r.json();
     });
   }
